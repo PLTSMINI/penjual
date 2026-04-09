@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vynz Seller Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#060a10;--bg2:#0b1018;--bg3:#10161f;
+  --card:#0e1520;--card2:#131c28;
+  --teal:#00d4aa;--teal2:#00b896;--teal-glow:rgba(0,212,170,.25);
+  --text:#e2e8f0;--muted:#64748b;--border:rgba(255,255,255,.07);--border2:rgba(0,212,170,.18);
+  --green:#10b981;--red:#ef4444;--yellow:#f59e0b;--purple:#8b5cf6;--orange:#f97316;
+  --r8:8px;--r12:12px;--r16:16px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* ── LOGIN SCREEN ── */
+.login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px}
+.login-card{background:var(--card);border:1.5px solid var(--border);border-radius:24px;padding:36px 28px;width:100%;max-width:380px;text-align:center}
+.login-logo{font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:700;color:var(--teal);margin-bottom:6px}
+.login-badge{display:inline-block;padding:4px 12px;background:rgba(139,92,246,.15);border:1px solid rgba(139,92,246,.3);border-radius:20px;font-size:11px;color:#a78bfa;font-weight:700;margin-bottom:24px}
+.login-card h2{font-size:20px;font-weight:700;margin-bottom:8px}
+.login-card p{font-size:13px;color:var(--muted);margin-bottom:24px}
+.inp{width:100%;background:var(--bg3);border:1.5px solid var(--border);border-radius:var(--r12);padding:12px 16px;color:var(--text);font-size:14px;outline:none;font-family:inherit;margin-bottom:12px;transition:border-color .2s}
+.inp:focus{border-color:var(--border2)}
+.inp::placeholder{color:var(--muted)}
+.btn{width:100%;padding:13px;border-radius:var(--r12);font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:14px;cursor:pointer;border:none;transition:all .2s}
+.btn-teal{background:var(--teal);color:#000}
+.btn-teal:hover{background:var(--teal2)}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--border2);color:var(--text)}
+.btn-red{background:rgba(239,68,68,.15);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+.btn-red:hover{background:rgba(239,68,68,.25)}
+.btn-green{background:rgba(16,185,129,.15);color:var(--green);border:1px solid rgba(16,185,129,.3)}
+.btn-green:hover{background:rgba(16,185,129,.25)}
+.btn-purple{background:rgba(139,92,246,.15);color:#a78bfa;border:1px solid rgba(139,92,246,.3)}
+.btn-purple:hover{background:rgba(139,92,246,.25)}
+.btn-sm{padding:8px 14px;font-size:12px;width:auto}
+.err{font-size:12px;color:var(--red);margin-bottom:10px;text-align:left;display:none}
+.err.show{display:block}
+
+/* ── APP (hidden until login) ── */
+#app{display:none}
+
+/* ── TOP BAR ── */
+.topbar{background:rgba(6,10,16,.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;padding:0 16px}
+.topbar-inner{max-width:900px;margin:0 auto;height:56px;display:flex;align-items:center;justify-content:space-between}
+.topbar-logo{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;color:var(--teal);display:flex;align-items:center;gap:6px}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.notif-badge{width:20px;height:20px;background:var(--red);border-radius:50%;font-size:11px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;display:none}
+.notif-badge.show{display:flex}
+.logout-btn{padding:7px 12px;background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.2);border-radius:var(--r8);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s}
+.logout-btn:hover{background:rgba(239,68,68,.2)}
+
+/* ── LAYOUT ── */
+.main{max-width:900px;margin:0 auto;padding:20px 16px 80px}
+
+/* ── STATS ROW ── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px}
+.stat-card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--r12);padding:14px}
+.stat-label{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px}
+.stat-val{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700}
+.stat-val.yellow{color:var(--yellow)}.stat-val.teal{color:var(--teal)}.stat-val.purple{color:var(--purple)}.stat-val.green{color:var(--green)}
+
+/* ── FILTER TABS ── */
+.filter-row{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;padding-bottom:2px}
+.filter-row::-webkit-scrollbar{display:none}
+.ftab{padding:7px 14px;border-radius:20px;border:1px solid var(--border);font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;background:transparent;transition:all .2s}
+.ftab.active,.ftab:hover{color:var(--teal);border-color:var(--border2);background:rgba(0,212,170,.07)}
+
+/* ── SEARCH ── */
+.search-wrap{position:relative;margin-bottom:16px}
+.search-wrap input{width:100%;background:var(--card);border:1.5px solid var(--border);border-radius:var(--r12);padding:11px 16px 11px 40px;color:var(--text);font-size:13px;outline:none;font-family:inherit;transition:border-color .2s}
+.search-wrap input:focus{border-color:var(--border2)}
+.search-wrap input::placeholder{color:var(--muted)}
+.search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
+
+/* ── ORDER CARDS ── */
+.order-item{background:var(--card);border:1.5px solid var(--border);border-radius:var(--r16);padding:18px;margin-bottom:12px;transition:border-color .2s}
+.order-item:hover{border-color:var(--border2)}
+.order-item.new-order{border-color:rgba(245,158,11,.4);animation:glow 2s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,0)}50%{box-shadow:0 0 12px rgba(245,158,11,.2)}}
+
+.oi-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;gap:8px}
+.oi-left{}
+.oi-id{font-size:11px;color:var(--muted);margin-bottom:3px}
+.oi-name{font-size:14px;font-weight:700;margin-bottom:2px}
+.oi-buyer{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.oi-price{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;color:var(--teal);white-space:nowrap}
+
+/* Status badges */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}
+.badge-pending{background:rgba(245,158,11,.1);color:var(--yellow);border:1px solid rgba(245,158,11,.3)}
+.badge-accepted{background:rgba(0,212,170,.1);color:var(--teal);border:1px solid var(--border2)}
+.badge-processing{background:rgba(139,92,246,.1);color:#a78bfa;border:1px solid rgba(139,92,246,.3)}
+.badge-done{background:rgba(16,185,129,.1);color:var(--green);border:1px solid rgba(16,185,129,.3)}
+.badge-rejected{background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+
+.oi-details{background:var(--card2);border-radius:var(--r8);padding:10px 12px;margin-bottom:12px;font-size:12px;display:flex;flex-direction:column;gap:5px}
+.oi-detail-row{display:flex;gap:8px}<div>.oi-detail-row .dlabel{color:var(--muted);flex-shrink:0;width:60px}</div>
+.oi-detail-row .dval{color:var(--text);word-break:break-all}
+
+.oi-proof{margin-bottom:12px}
+.proof-label{font-size:11px;color:var(--muted);margin-bottom:6px;font-weight:600;letter-spacing:.3px}
+.proof-img{width:100%;max-height:200px;object-fit:cover;border-radius:var(--r8);border:1px solid var(--border);cursor:pointer}
+
+.oi-actions{display:flex;gap:8px;flex-wrap:wrap}
+.oi-actions .btn{width:auto;flex:1;min-width:100px}
+
+/* Upload zone */
+.upload-zone{border:2px dashed var(--border);border-radius:var(--r8);padding:20px;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg3);margin-bottom:12px}
+.upload-zone:hover{border-color:var(--border2)}
+.upload-zone-icon{font-size:28px;margin-bottom:6px}
+.upload-zone-text{font-size:12px;font-weight:600;color:var(--muted)}
+.upload-preview{width:100%;border-radius:var(--r8);margin-top:10px;border:1px solid var(--border2);max-height:160px;object-fit:cover;display:none}
+
+/* ── MODAL SHEET ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(12px);z-index:500;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.sheet{background:var(--bg2);border-radius:24px 24px 0 0;width:100%;max-width:900px;max-height:90vh;overflow-y:auto;padding:24px 20px 40px;animation:slideUp .3s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 18px}
+.sheet-title{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;margin-bottom:16px}
+.info-box{background:var(--card);border:1px solid var(--border);border-radius:var(--r12);padding:14px 16px;margin-bottom:16px}
+.info-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px}
+.info-row:last-child{border:none;padding-bottom:0}
+.info-row .lbl{color:var(--muted)}.info-row .val{font-weight:600;color:var(--text)}
+.btn-row{display:flex;gap:8px;margin-top:14px}
+.btn-row .btn{flex:1}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--card2);border:1px solid var(--border2);color:var(--text);padding:12px 20px;border-radius:var(--r12);font-size:13px;font-weight:600;z-index:9999;opacity:0;transition:all .4s;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── MEDIA VIEWER ── */
+.media-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:1000;align-items:center;justify-content:center}
+.media-overlay.open{display:flex}
+.media-overlay img{max-width:95vw;max-height:90vh;object-fit:contain;border-radius:var(--r12)}
+.media-close{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.1);border:none;color:#fff;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center}
+
+/* empty */
+.empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-icon{font-size:48px;margin-bottom:12px}
+.empty-title{font-size:16px;font-weight:600;margin-bottom:6px;color:var(--text)}
+
+@media(max-width:480px){.stats-row{grid-template-columns:repeat(2,1fr)}.oi-actions .btn{min-width:80px}}
+</style>
+</head>
+<body>
+
+<!-- ── LOGIN ── -->
+<div class="login-screen" id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">Vynz</div>
+    <div class="login-badge">SELLER DASHBOARD</div>
+    <h2>Masuk ke Dashboard</h2>
+    <p>Login dengan akun penjual untuk mengelola pesanan.</p>
+    <div class="err" id="login-err">Password salah!</div>
+    <input class="inp" type="text" id="inp-user" placeholder="Username" value="admin">
+    <input class="inp" type="password" id="inp-pass" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="btn btn-teal" onclick="doLogin()">Masuk →</button>
+  </div>
+</div>
+
+<!-- ── APP ── -->
+<div id="app">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-logo">
+        <span>⚡</span> Vynz Seller
+        <span class="notif-badge" id="notif-badge">0</span>
+      </div>
+      <div class="topbar-right">
+        <span style="font-size:12px;color:var(--muted)" id="last-refresh"></span>
+        <button class="logout-btn" onclick="doLogout()">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-val yellow" id="st-pending">0</div></div>
+      <div class="stat-card"><div class="stat-label">Diproses</div><div class="stat-val teal" id="st-proc">0</div></div>
+      <div class="stat-card"><div class="stat-label">Selesai</div><div class="stat-val green" id="st-done">0</div></div>
+      <div class="stat-card"><div class="stat-label">Total</div><div class="stat-val purple" id="st-total">0</div></div>
+    </div>
+
+    <!-- FILTER + SEARCH -->
+    <div class="filter-row">
+      <button class="ftab active" onclick="setFilter('all',this)">🗂 Semua</button>
+      <button class="ftab" onclick="setFilter('pending',this)">⏳ Pending</button>
+      <button class="ftab" onclick="setFilter('accepted',this)">✅ Diterima</button>
+      <button class="ftab" onclick="setFilter('processing',this)">⚙️ Diproses</button>
+      <button class="ftab" onclick="setFilter('done',this)">🎉 Selesai</button>
+      <button class="ftab" onclick="setFilter('rejected',this)">❌ Ditolak</button>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Cari nama pembeli atau produk..." id="search-inp" oninput="renderOrders()">
+    </div>
+
+    <!-- ORDERS LIST -->
+    <div id="orders-list"></div>
+  </div>
+</div>
+
+<!-- ── DETAIL SHEET ── -->
+<div class="overlay" id="overlay-detail">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="detail-title">Detail Pesanan</div>
+    <div class="info-box" id="detail-info"></div>
+    <!-- Bukti bayar -->
+    <div id="detail-proof-section"></div>
+    <!-- Upload bukti selesai -->
+    <div id="detail-upload-section" style="display:none">
+      <div style="font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px">📸 Upload Bukti Selesai</div>
+      <div class="upload-zone" onclick="document.getElementById('seller-file').click()">
+        <div class="upload-zone-icon" id="uz-icon">📂</div>
+        <div class="upload-zone-text">Tap untuk pilih foto bukti pesanan selesai</div>
+        <img id="seller-preview" class="upload-preview">
+      </div>
+      <input type="file" id="seller-file" accept="image/*" style="display:none" onchange="handleSellerUpload(event)">
+    </div>
+    <div id="detail-actions"></div>
+  </div>
+</div>
+
+<!-- ── IMAGE VIEWER ── -->
+<div class="media-overlay" id="media-overlay" onclick="closeMedia()">
+  <img id="media-img" src="">
+  <button class="media-close">✕</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════
+const PASS='vynz2025'; // Change this password
+const AUTH_KEY='vynz_seller_auth';
+function doLogin(){
+  const u=document.getElementById('inp-user').value.trim();
+  const p=document.getElementById('inp-pass').value;
+  if(p===PASS&&u==='admin'){
+    sessionStorage.setItem(AUTH_KEY,'1');
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app').style.display='block';
+    startApp();
+  } else {
+    document.getElementById('login-err').classList.add('show');
+  }
+}
+function doLogout(){
+  sessionStorage.removeItem(AUTH_KEY);
+  location.reload();
+}
+function checkAuth(){
+  if(sessionStorage.getItem(AUTH_KEY)==='1'){
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app').style.display='block';
+    startApp();
+  }
+}
+
+// ═══════════════════════════════════════════
+// STORAGE
+// ═══════════════════════════════════════════
+const STORE_KEY='vynz_orders_v2';
+function getOrders(){ try{return JSON.parse(localStorage.getItem(STORE_KEY)||'[]')}catch{return[]} }
+function saveOrders(arr){ localStorage.setItem(STORE_KEY,JSON.stringify(arr)) }
+function updateOrder(id,updates){
+  const all=getOrders();
+  const idx=all.findIndex(o=>o.id===id);
+  if(idx!==-1){ Object.assign(all[idx],updates); saveOrders(all) }
+}
+
+// Auto-clean images >24h
+function cleanImages(){
+  const orders=getOrders();const now=Date.now();let changed=false;
+  orders.forEach(o=>{
+    if(now-o.createdAt>86400000){
+      if(o.paymentProof){o.paymentProof='';changed=true}
+      if(o.sellerProof){o.sellerProof='';changed=true}
+    }
+  });
+  if(changed)saveOrders(orders);
+}
+
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+let currentFilter='all', activeOrderId='', sellerUpload='', prevPendingCount=0;
+
+// ═══════════════════════════════════════════
+// START APP
+// ═══════════════════════════════════════════
+function startApp(){
+  cleanImages();
+  renderOrders();
+  updateStats();
+  // Poll every 3 seconds
+  setInterval(()=>{
+    cleanImages();
+    renderOrders();
+    updateStats();
+    checkNewOrders();
+    document.getElementById('last-refresh').textContent='Refresh: '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  },3000);
+}
+
+// ═══════════════════════════════════════════
+// STATS
+// ═══════════════════════════════════════════
+function updateStats(){
+  const all=getOrders();
+  document.getElementById('st-pending').textContent=all.filter(o=>o.status==='pending').length;
+  document.getElementById('st-proc').textContent=all.filter(o=>o.status==='processing'||o.status==='accepted').length;
+  document.getElementById('st-done').textContent=all.filter(o=>o.status==='done').length;
+  document.getElementById('st-total').textContent=all.length;
+}
+
+function checkNewOrders(){
+  const pending=getOrders().filter(o=>o.status==='pending').length;
+  const badge=document.getElementById('notif-badge');
+  if(pending>0){ badge.textContent=pending; badge.classList.add('show') }
+  else { badge.classList.remove('show') }
+  if(pending>prevPendingCount&&prevPendingCount>=0){
+    if(Notification.permission==='granted') new Notification('📦 Pesanan Baru!',{body:`${pending} pesanan menunggu konfirmasi`});
+  }
+  prevPendingCount=pending;
+}
+
+// ═══════════════════════════════════════════
+// RENDER ORDERS
+// ═══════════════════════════════════════════
+const STATUS={
+  pending:{badge:'badge-pending',label:'⏳ Pending'},
+  accepted:{badge:'badge-accepted',label:'✅ Diterima'},
+  processing:{badge:'badge-processing',label:'⚙️ Diproses'},
+  done:{badge:'badge-done',label:'🎉 Selesai'},
+  rejected:{badge:'badge-rejected',label:'❌ Ditolak'}
+};
+
+function setFilter(f,el){
+  currentFilter=f;
+  document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderOrders();
+}
+
+function renderOrders(){
+  let orders=getOrders();
+  const q=document.getElementById('search-inp')?.value.toLowerCase()||'';
+  if(currentFilter!=='all') orders=orders.filter(o=>o.status===currentFilter);
+  if(q) orders=orders.filter(o=>(o.buyerName+o.item+o.id).toLowerCase().includes(q));
+  const el=document.getElementById('orders-list');
+  if(!orders.length){
+    el.innerHTML=`<div class="empty"><div class="empty-icon">📭</div><div class="empty-title">Tidak ada pesanan</div></div>`;
+    return;
+  }
+  el.innerHTML=orders.map(o=>renderCard(o)).join('');
+}
+
+function renderCard(o){
+  const s=STATUS[o.status]||STATUS.pending;
+  const dateStr=new Date(o.createdAt).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  const isNew=o.status==='pending'?'new-order':'';
+  const proofHtml=o.paymentProof?`<div style="margin-top:12px"><div class="proof-label">📸 Bukti Pembayaran</div><img src="${o.paymentProof}" class="proof-img" onclick="viewMedia('${o.paymentProof}')"></div>`:'<div style="font-size:12px;color:var(--muted);margin-top:8px">⚠️ Gambar bukti sudah dihapus (>24 jam)</div>';
+  const sellerProofHtml=o.sellerProof?`<div style="margin-top:12px"><div class="proof-label">✅ Bukti Selesai</div><img src="${o.sellerProof}" class="proof-img" onclick="viewMedia('${o.sellerProof}')"></div>`:'';
+  let actHtml='';
+  if(o.status==='pending'){
+    actHtml=`<div class="oi-actions"><button class="btn btn-green btn-sm" onclick="changeStatus('${o.id}','accepted')">✅ Terima</button><button class="btn btn-red btn-sm" onclick="changeStatus('${o.id}','rejected')">❌ Tolak</button><button class="btn btn-ghost btn-sm" onclick="openDetail('${o.id}')">📋 Detail</button></div>`;
+  } else if(o.status==='accepted'){
+    actHtml=`<div class="oi-actions"><button class="btn btn-purple btn-sm" onclick="changeStatus('${o.id}','processing')">⚙️ Proses</button><button class="btn btn-ghost btn-sm" onclick="openDetail('${o.id}')">📋 Detail</button></div>`;
+  } else if(o.status==='processing'){
+    actHtml=`<div class="oi-actions"><button class="btn btn-green btn-sm" onclick="openUploadDone('${o.id}')">🎉 Selesaikan</button><button class="btn btn-ghost btn-sm" onclick="openDetail('${o.id}')">📋 Detail</button></div>`;
+  } else {
+    actHtml=`<div class="oi-actions"><button class="btn btn-ghost btn-sm" onclick="openDetail('${o.id}')">📋 Detail</button></div>`;
+  }
+  return `<div class="order-item ${isNew}" id="card-${o.id}">
+    <div class="oi-head">
+      <div class="oi-left">
+        <div class="oi-id">#${o.id} · ${dateStr}</div>
+        <div class="oi-name">${o.item}</div>
+        <div class="oi-buyer">👤 ${o.buyerName} · 💳 ${(o.payMethod||'-').toUpperCase()}</div>
+      </div>
+      <div style="text-align:right"><div class="oi-price">${o.price}</div><div class="badge ${s.badge}" style="margin-top:5px">${s.label}</div></div>
+    </div>
+    <div class="oi-details">
+      ${o.target&&o.target!=='-'?`<div class="oi-detail-row"><span class="dlabel" style="color:var(--muted);min-width:60px">🔗 Target</span><span class="dval" style="word-break:break-all">${o.target}</span></div>`:''}
+      ${o.note?`<div class="oi-detail-row"><span class="dlabel" style="color:var(--muted);min-width:60px">📝 Catatan</span><span class="dval">${o.note}</span></div>`:''}
+    </div>
+    ${proofHtml}
+    ${sellerProofHtml}
+    ${actHtml}
+  </div>`;
+}
+
+// ═══════════════════════════════════════════
+// CHANGE STATUS
+// ═══════════════════════════════════════════
+function changeStatus(id,status){
+  updateOrder(id,{status,updatedAt:Date.now()});
+  renderOrders();updateStats();
+  const labels={accepted:'✅ Pesanan diterima',rejected:'❌ Pesanan ditolak',processing:'⚙️ Pesanan diproses',done:'🎉 Pesanan selesai'};
+  showToast(labels[status]||'Status diperbarui');
+}
+
+// ═══════════════════════════════════════════
+// DETAIL SHEET
+// ═══════════════════════════════════════════
+function openDetail(id){
+  const o=getOrders().find(x=>x.id===id);
+  if(!o)return;
+  activeOrderId=id;
+  document.getElementById('detail-title').textContent='Detail #'+id;
+  const dateStr=new Date(o.createdAt).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  document.getElementById('detail-info').innerHTML=`
+    <div class="info-row"><span class="lbl">Produk</span><span class="val">${o.item}</span></div>
+    <div class="info-row"><span class="lbl">Harga</span><span class="val" style="color:var(--teal)">${o.price}</span></div>
+    <div class="info-row"><span class="lbl">Pembeli</span><span class="val">${o.buyerName}</span></div>
+    <div class="info-row"><span class="lbl">Pembayaran</span><span class="val">${(o.payMethod||'-').toUpperCase()}</span></div>
+    ${o.target&&o.target!=='-'?`<div class="info-row"><span class="lbl">Target</span><span class="val" style="word-break:break-all">${o.target}</span></div>`:''}
+    ${o.note?`<div class="info-row"><span class="lbl">Catatan</span><span class="val">${o.note}</span></div>`:''}
+    <div class="info-row"><span class="lbl">Waktu</span><span class="val">${dateStr}</span></div>
+    <div class="info-row"><span class="lbl">Status</span><span class="val">${STATUS[o.status]?.label||o.status}</span></div>
+  `;
+  const proofSection=document.getElementById('detail-proof-section');
+  proofSection.innerHTML=o.paymentProof?`<div class="proof-label" style="margin-top:14px;font-size:11px;color:var(--muted)">📸 Bukti Pembayaran</div><img src="${o.paymentProof}" style="width:100%;border-radius:var(--r8);border:1px solid var(--border2);cursor:pointer;max-height:240px;object-fit:cover;margin-top:8px;margin-bottom:12px" onclick="viewMedia('${o.paymentProof}')">`:
+  `<div style="padding:10px;background:var(--bg3);border-radius:var(--r8);font-size:12px;color:var(--muted);margin:12px 0">⚠️ Bukti pembayaran sudah dihapus otomatis (>24 jam)</div>`;
+  if(o.sellerProof){ proofSection.innerHTML+=`<div class="proof-label" style="font-size:11px;color:var(--green)">✅ Bukti Selesai Sudah Dikirim</div><img src="${o.sellerProof}" style="width:100%;border-radius:var(--r8);border:1px solid rgba(16,185,129,.3);cursor:pointer;max-height:200px;object-fit:cover;margin-top:8px" onclick="viewMedia('${o.sellerProof}')">`}
+  // Actions in detail
+  document.getElementById('detail-upload-section').style.display='none';
+  let acts='<div class="btn-row">';
+  if(o.status==='pending') acts+=`<button class="btn btn-green" onclick="changeStatus('${id}','accepted');closeOverlay('overlay-detail')">✅ Terima</button><button class="btn btn-red" onclick="changeStatus('${id}','rejected');closeOverlay('overlay-detail')">❌ Tolak</button>`;
+  else if(o.status==='accepted') acts+=`<button class="btn btn-purple" onclick="changeStatus('${id}','processing');closeOverlay('overlay-detail')">⚙️ Mulai Proses</button>`;
+  else if(o.status==='processing') acts+=`<button class="btn btn-green" onclick="closeOverlay('overlay-detail');openUploadDone('${id}')">🎉 Selesaikan + Upload Bukti</button>`;
+  acts+=`<button class="btn btn-ghost" onclick="closeOverlay('overlay-detail')">Tutup</button></div>`;
+  document.getElementById('detail-actions').innerHTML=acts;
+  openOverlay('overlay-detail');
+}
+
+// ═══════════════════════════════════════════
+// UPLOAD DONE (seller proof)
+// ═══════════════════════════════════════════
+function openUploadDone(id){
+  const o=getOrders().find(x=>x.id===id);
+  if(!o)return;
+  activeOrderId=id;
+  document.getElementById('detail-title').textContent='Upload Bukti Selesai';
+  document.getElementById('detail-info').innerHTML=`
+    <div class="info-row"><span class="lbl">Produk</span><span class="val">${o.item}</span></div>
+    <div class="info-row"><span class="lbl">Pembeli</span><span class="val">${o.buyerName}</span></div>
+    <div class="info-row"><span class="lbl">Harga</span><span class="val" style="color:var(--teal)">${o.price}</span></div>
+  `;
+  document.getElementById('detail-proof-section').innerHTML='';
+  sellerUpload='';
+  const prev=document.getElementById('seller-preview');
+  prev.style.display='none';prev.src='';
+  document.getElementById('uz-icon').textContent='📂';
+  document.getElementById('detail-upload-section').style.display='block';
+  document.getElementById('detail-actions').innerHTML=`<div class="btn-row"><button class="btn btn-green" id="done-confirm-btn" onclick="confirmDone()">✅ Konfirmasi Selesai</button><button class="btn btn-ghost" onclick="closeOverlay('overlay-detail')">Batal</button></div>`;
+  openOverlay('overlay-detail');
+}
+
+function handleSellerUpload(e){ processSellerFile(e.target.files[0]) }
+function processSellerFile(file){
+  if(!file||!file.type.startsWith('image/'))return;
+  if(file.size>5*1024*1024){ showToast('Max 5MB');return }
+  const reader=new FileReader();
+  reader.onload=e=>{
+    sellerUpload=e.target.result;
+    const prev=document.getElementById('seller-preview');
+    prev.src=sellerUpload;prev.style.display='block';
+    document.getElementById('uz-icon').textContent='✅';
+  };
+  reader.readAsDataURL(file);
+}
+
+function confirmDone(){
+  if(!sellerUpload){ showToast('⚠️ Upload bukti dulu!');return }
+  updateOrder(activeOrderId,{status:'done',sellerProof:sellerUpload,updatedAt:Date.now()});
+  closeOverlay('overlay-detail');
+  renderOrders();updateStats();
+  showToast('🎉 Pesanan diselesaikan!');
+}
+
+// ═══════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════
+function openOverlay(id){ document.getElementById(id).classList.add('open'); document.body.style.overflow='hidden' }
+function closeOverlay(id){ document.getElementById(id).classList.remove('open'); document.body.style.overflow='' }
+document.querySelectorAll('.overlay').forEach(o=>{ o.addEventListener('click',e=>{ if(e.target===o)closeOverlay(o.id) }) });
+function viewMedia(src){ document.getElementById('media-img').src=src; document.getElementById('media-overlay').classList.add('open') }
+function closeMedia(){ document.getElementById('media-overlay').classList.remove('open') }
+document.getElementById('media-overlay').addEventListener('click',closeMedia);
+function showToast(msg,dur=2500){
+  const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),dur);
+}
+
+// Ask notification permission
+if(Notification&&Notification.permission==='default') Notification.requestPermission();
+
+// Init
+checkAuth();
+</script>
+</body>
+</html>
